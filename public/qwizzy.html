@@ -243,7 +243,7 @@
 
         <article class="privacy-item" data-reveal>
           <h3>Submitted questions, ratings and reports</h3>
-          <p>If you contribute or review content, Qwizzy processes the submitted question and answers, category, difficulty, language, review status and your anonymous account ID. Submitted questions are sent from a Supabase server function to OpenAI, L.L.C. for automated quality, safety, correction and translation checks. This transfer can include the question, answers, marked correct answer, category, difficulty, language, review metadata, an internal submission ID and the anonymous account ID. OpenAI API inputs and outputs are not used to train OpenAI models by default. OpenAI may retain abuse-monitoring logs containing API inputs and outputs for up to 30 days unless longer retention is legally required. Ratings and reports may include a copy of the question as it appeared at that time. This information is used to review submissions, improve question quality, prevent abuse and handle moderation.</p>
+          <p>If you contribute or review content, Qwizzy processes the submitted question and answers, category, difficulty, language, review status and your anonymous account ID. A Supabase server function sends OpenAI, L.L.C. the question, answers, marked correct answer, category, difficulty and language as needed for automated quality and safety checks, corrections and translations. Batch jobs also use internal submission and job identifiers. Your Qwizzy account ID, nickname and friend code are kept in Qwizzy and are not included in those requests. OpenAI API inputs and outputs are not used to train OpenAI models by default. Batch input, output and error files expire after 30 days by default. OpenAI may keep separate abuse-monitoring logs for up to 30 days unless longer retention is legally required. If an editorial import needs a missing translation, the editor can use Google Translate for the question and answer texts. Ratings and reports may include a copy of the question as it appeared at that time. This information is used to review submissions, improve question quality, prevent abuse and handle moderation.</p>
         </article>
 
         <article class="privacy-item" data-reveal>
@@ -268,7 +268,7 @@
 
         <article class="privacy-item" data-reveal>
           <h3>Providers, transfers, retention and deletion</h3>
-          <p>Data is shared only with providers needed for these functions: Supabase, OpenAI, Google Firebase, Google Mobile Ads, Apple and Google Play. These providers may process data outside your country under their own safeguards and privacy terms. Account-linked online data is generally kept while your anonymous account is active or as needed for security and moderation. You can delete it in the app settings or through the secure <a href="/qwizzy-account-deletion" style="color:var(--accent)">web deletion request</a>. Local data can be reset in the app or removed by uninstalling it; provider security logs follow the provider’s retention rules.</p>
+          <p>Data is shared only with providers needed for these functions: Supabase, OpenAI, Google Firebase, Google Mobile Ads, Apple and Google Play. These providers may process data outside your country under their own safeguards and privacy terms. Account-linked online data is generally kept while your anonymous account is active or as needed for security and moderation. You can delete it in the app settings or through the secure <a href="/qwizzy-account-deletion" style="color:var(--accent)">web deletion request</a>. Submitted questions and their review status are retained as anonymous editorial content, with their link to your account permanently removed. Local data can be reset in the app or removed by uninstalling it; provider security logs follow the provider’s retention rules.</p>
         </article>
 
         <article class="privacy-item" data-reveal>
@@ -287,7 +287,7 @@
         </article>
       </div>
 
-      <p class="privacy-updated" data-reveal>Last updated: 3 September 2026</p>
+      <p class="privacy-updated" data-reveal>Last updated: 7 December 2026</p>
     </div>
   </section>
 
@@ -346,7 +346,7 @@
         <aside class="deletion-aside" data-reveal data-d="100">
           <div class="privacy-item">
             <h3>What is deleted?</h3>
-            <p>Your anonymous Online account and account-linked profile, friend code, online matches, leaderboard data, invitations, reports, push tokens, badges and submitted-question records.</p>
+            <p>Your anonymous Online account and the associated profile, friend code, online matches, leaderboard data, invitations, reports, push tokens and badges are deleted. Submitted questions and their review status are retained as anonymous editorial content, with their link to your account permanently removed.</p>
           </div>
           <div class="privacy-item">
             <h3>No longer have the app?</h3>
