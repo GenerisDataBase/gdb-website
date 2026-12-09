@@ -41,28 +41,41 @@
 
   const burger = $(".burger");
   const nav = $(".nav");
-  if (burger && nav) {
+  if (head && burger && nav) {
+    const mobileMenu = matchMedia("(max-width: 900px)");
+    const firstLink = $("a", nav);
     const closeNav = ({ restoreFocus = false } = {}) => {
+      if (restoreFocus) burger.focus();
       nav.classList.remove("is-open");
+      nav.inert = mobileMenu.matches;
       burger.setAttribute("aria-expanded", "false");
       document.body.style.overflow = "";
-      if (restoreFocus) burger.focus();
     };
     burger.addEventListener("click", () => {
-      const open = nav.classList.toggle("is-open");
-      burger.setAttribute("aria-expanded", String(open));
-      document.body.style.overflow = open ? "hidden" : "";
+      if (nav.classList.contains("is-open")) {
+        closeNav({ restoreFocus: true });
+        return;
+      }
+      nav.inert = false;
+      nav.classList.add("is-open");
+      burger.setAttribute("aria-expanded", "true");
+      document.body.style.overflow = "hidden";
+      firstLink?.focus({ preventScroll: true });
     });
     nav.addEventListener("click", (e) => {
-      if (e.target.tagName !== "A") return;
-      closeNav();
+      if (nav.classList.contains("is-open") && e.target.closest("a")) closeNav({ restoreFocus: true });
     });
     addEventListener("keydown", (event) => {
       if (event.key === "Escape" && nav.classList.contains("is-open")) closeNav({ restoreFocus: true });
     });
-    addEventListener("resize", () => {
-      if (innerWidth > 860 && nav.classList.contains("is-open")) closeNav();
-    }, { passive: true });
+    document.addEventListener("focusin", (event) => {
+      if (nav.classList.contains("is-open") && !nav.contains(event.target) && event.target !== burger) closeNav();
+    });
+    mobileMenu.addEventListener("change", () => {
+      closeNav({ restoreFocus: mobileMenu.matches && nav.contains(document.activeElement) });
+    });
+    nav.inert = mobileMenu.matches;
+    head.classList.add("has-mobile-menu");
   }
 
   /* ---------- Toasts ----------------------------------------------------- */
@@ -148,6 +161,13 @@
   };
   window.gdbObserve = observeReveals;
   observeReveals();
+  document.addEventListener("focusin", (event) => {
+    for (let element = event.target.closest("[data-reveal]"); element; element = element.parentElement.closest("[data-reveal]")) {
+      element.classList.add("is-in");
+      io.unobserve(element);
+    }
+  });
+  document.documentElement.classList.add("reveal-ready");
 
   /* ---------- Count up --------------------------------------------------- */
   const counters = new IntersectionObserver((entries) => {

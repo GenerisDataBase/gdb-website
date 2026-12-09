@@ -46,7 +46,11 @@ import { allBadges, series } from "./qwizzy-badge-catalog.mjs";
     const c=currentCopy();
     const filtered=allBadges.filter(matches);
     const shown=filtered.slice(0,state.visible);
-    el("badge-grid").innerHTML=shown.map(badge=>{
+    const grid = el("badge-grid");
+    const focused = document.activeElement;
+    const focusedCard = grid.contains(focused) ? focused.closest(".web-badge-card") : null;
+    const previousIndex = focusedCard ? Array.from(grid.children).indexOf(focusedCard) : -1;
+    grid.innerHTML=shown.map(badge=>{
       const done=checked.has(badge.id); const category=c.categories[badge.seriesIndex];
       return `<article class="web-badge-card${done?" is-done":""}" style="--badge-hue:${badge.hue}" data-id="${badge.id}"><div class="badge-card-top"><span class="badge-card-icon">${badge.icon}</span><button class="badge-card-check" type="button" aria-label="${done?c.done:c.openButton}: ${category} ${badge.value}" aria-pressed="${done}">${done?"✓":""}</button></div><strong class="badge-card-value">${number(badge.value)}</strong><h2 class="badge-card-title">${category}</h2><p class="badge-card-description">${c.reach} ${number(badge.value)}</p><div class="badge-card-foot"><span></span><span class="badge-catalog-number">${badge.catalogNumber}/1000</span><span aria-hidden="true"></span></div></article>`;
     }).join("");
@@ -58,6 +62,12 @@ import { allBadges, series } from "./qwizzy-badge-catalog.mjs";
     const percent=Math.round(checked.size/allBadges.length*100);
     el("percent-count").textContent=`${percent}%`;
     el("progress-bar").style.width=`${percent}%`;
+    if (focusedCard) {
+      const currentIndex = shown.findIndex(badge => badge.id === focusedCard.dataset.id);
+      const nextIndex = currentIndex >= 0 ? currentIndex : Math.min(previousIndex, shown.length - 1);
+      const nextButton = grid.children[nextIndex]?.querySelector(".badge-card-check");
+      (nextButton || document.querySelector(".badge-status-filter [aria-pressed='true']"))?.focus();
+    }
   }
 
   el("badge-grid").addEventListener("click",event=>{
