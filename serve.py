@@ -33,9 +33,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def translate_path(self, path):
         """/products -> public/products.html, like Firebase Hosting cleanUrls."""
         full = super().translate_path(path)
-        if not os.path.exists(full) and not os.path.splitext(full)[1]:
+        if not os.path.splitext(full)[1]:
             html = full.rstrip("/") + ".html"
-            if os.path.exists(html):
+            # /qwizzy has a flat page and a directory for its download subpage.
+            has_index = any(os.path.isfile(os.path.join(full, name))
+                            for name in ("index.html", "index.htm"))
+            if not os.path.isfile(full) and not has_index and os.path.isfile(html):
                 return html
         return full
 

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qwizzy herunterladen</title>
+  <link rel="canonical" href="https://generisdatabase.com/qwizzy/download/">
+  <style>
+    :root {
+      font: 100%/1.5 system-ui, sans-serif;
+      color: #242043;
+      background: #f7f5ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+    }
+    main { width: min(100%, 30rem); }
+    h1 { margin: 0 0 1.5rem; font-size: clamp(2rem, 8vw, 3.2rem); line-height: 1.1; }
+    nav { display: grid; gap: .75rem; }
+    nav a {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .25rem 1rem;
+      padding: 1rem 1.25rem;
+      color: #fff;
+      background: #4426a6;
+      border-radius: .75rem;
+      text-decoration: none;
+    }
+    nav a:hover { background: #342080; }
+    nav small { font-size: .9rem; }
+    a:focus-visible { outline: 3px solid #15569e; outline-offset: 3px; }
+    .product { display: inline-block; margin-top: 1.5rem; color: #4426a6; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Qwizzy herunterladen</h1>
+    <nav aria-label="App-Store auswählen">
+      <a id="ios" href="https://apps.apple.com/de/app/qwizzy-play-with-friends/id6798674761">
+        <strong>App Store</strong><small>iPhone und iPad</small>
+      </a>
+      <a id="android" href="https://play.google.com/store/apps/details?id=de.gianluca.qwizzy">
+        <strong>Google Play</strong><small>Android</small>
+      </a>
+    </nav>
+    <a class="product" href="/qwizzy">Zur Qwizzy-Produktseite</a>
+  </main>
+  <script>
+    const userAgent = navigator.userAgent;
+    // Safari auf dem iPad kann sich mit einer Mac-Kennung melden.
+    const touchMac = navigator.maxTouchPoints > 1 &&
+      (navigator.platform === "MacIntel" || /Macintosh/i.test(userAgent));
+
+    let storeId;
+    if (/Android/i.test(userAgent)) {
+      storeId = "android";
+    } else if (/iPad|iPhone|iPod/i.test(userAgent) || touchMac) {
+      storeId = "ios";
+    }
+
+    if (storeId) {
+      try {
+        location.replace(document.getElementById(storeId).href);
+      } catch {
+        // Both store links remain available if navigation is blocked.
+      }
+    }
+  </script>
+</body>
+</html>
