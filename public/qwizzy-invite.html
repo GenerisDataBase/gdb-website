@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
   <title>Qwizzy Einladung</title>
   <meta name="description" content="Du wurdest zu einer Qwizzy-Runde eingeladen.">
   <meta property="og:type" content="website">
@@ -39,7 +40,7 @@
     button:disabled { opacity: .45; cursor: not-allowed; }
     .stores { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
     .store { min-height: 42px; padding: 10px 15px; background: #ffffff10; border: 1px solid #ffffff22; color: #dfe3fa; font-size: 14px; }
-    #stay-browser { display: inline-block; margin-top: 10px; color: #aab4dc; font-size: 13px; }
+    #stay-browser:not([hidden]) { display: inline-block; margin-top: 10px; color: #aab4dc; font-size: 13px; }
     #status { min-height: 24px; margin-top: 14px; color: #aab4dc; font-size: 14px; }
     .fine-print { color: #7f89ae; font-size: 12px; margin-top: 20px; }
   </style>
@@ -60,11 +61,11 @@
     <div id="status" role="status"></div>
     <a id="stay-browser" href="#" hidden>Im Browser bleiben</a>
     <div class="stores">
-      <a class="store" href="https://apps.apple.com/app/id6798674761">Qwizzy im App Store öffnen</a>
-      <a class="store" href="https://play.google.com/store/apps/details?id=de.gianluca.qwizzy">Qwizzy bei Google Play öffnen</a>
+      <a id="download" class="store" href="https://generisdatabase.com/qwizzy/download/">Qwizzy herunterladen</a>
     </div>
     <p class="fine-print">Wenn die App installiert ist, öffnet „Annehmen“ Qwizzy direkt. Der Browser kann aus Sicherheitsgründen nicht immer automatisch geschlossen werden.</p>
   </main>
+  <script src="/assets/js/qwizzy-invitation-handoff.js"></script>
   <script>
     const SUPABASE_URL = "https://hvufojydbbytyastykom.supabase.co";
     const SUPABASE_KEY = "sb_publishable_mTENufIAAy8dXqiUqpdLlA_MOOqGvrr";
@@ -77,30 +78,7 @@
     const target = document.getElementById("target");
     const intro = document.getElementById("intro");
     const stayBrowser = document.getElementById("stay-browser");
-    let autoOpenTimer = null;
-    let autoOpenCancelled = false;
-    // Universal Links already open Qwizzy and hide this page. A later
-    // qwizzy:// redirect would show iOS "In Qwizzy öffnen?" over the tour.
-    let pageWasBackgrounded = document.visibilityState !== "visible";
-
-    function cancelAutomaticHandoff() {
-      autoOpenCancelled = true;
-      if (autoOpenTimer !== null) {
-        window.clearTimeout(autoOpenTimer);
-        autoOpenTimer = null;
-      }
-    }
-
-    function notePageBackgrounded() {
-      pageWasBackgrounded = true;
-      cancelAutomaticHandoff();
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") notePageBackgrounded();
-    });
-    window.addEventListener("pagehide", notePageBackgrounded);
-    window.addEventListener("blur", notePageBackgrounded);
+    const handoff = createQwizzyInvitationHandoff(document.getElementById("download"));
 
     async function rpc(name, payload) {
       const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
@@ -114,33 +92,33 @@
     function row(result) { return Array.isArray(result) ? result[0] : result; }
     function setStatus(text) { status.textContent = text; }
 
-    function openInApp(options = {}) {
+    function openInApp() {
       if (!tokenIsValid) return;
-      if (options.automatic && (autoOpenCancelled || pageWasBackgrounded)) return;
+      handoff.cancel();
+      stayBrowser.hidden = true;
       setStatus("Qwizzy wird geöffnet …");
       window.location.href = `qwizzy://qwizzy-invite?token=${encodeURIComponent(token)}`;
-      window.setTimeout(() => setStatus("Wenn Qwizzy nicht geöffnet wurde, installiere die App unten und tippe danach erneut auf „Annehmen“."), 1400);
+      window.setTimeout(() => setStatus("Öffne nach der Installation erneut den ursprünglichen Einladungslink."), 1400);
     }
 
     function stayInBrowser(event) {
       event.preventDefault();
-      cancelAutomaticHandoff();
+      handoff.cancel();
       stayBrowser.hidden = true;
-      setStatus("Du bleibst im Browser. Du kannst die Einladung unten weiterhin annehmen oder ablehnen.");
+      setStatus("Du bleibst im Browser. Hier kannst du die Einladung in Qwizzy öffnen oder ablehnen.");
     }
 
     function scheduleAppHandoff() {
-      if (pageWasBackgrounded || document.visibilityState !== "visible") return;
-      stayBrowser.hidden = false;
-      autoOpenTimer = window.setTimeout(() => {
-        if (!pageWasBackgrounded && document.visibilityState === "visible") {
-          openInApp({ automatic: true });
-        }
-      }, 1100);
+      if (handoff.schedule()) {
+        stayBrowser.hidden = false;
+        setStatus("Qwizzy wird zur Installation im Store geöffnet …");
+      }
     }
 
     async function declineInvite() {
       if (!tokenIsValid) return;
+      handoff.cancel();
+      stayBrowser.hidden = true;
       decline.disabled = true;
       accept.disabled = true;
       setStatus("Die Einladung wird abgelehnt …");
@@ -183,14 +161,10 @@
             intro.textContent = `${invitation.inviter_name || "Ein Spieler"} hat dich zu einer Qwizzy-Runde eingeladen.`;
             accept.disabled = false;
             decline.disabled = false;
-            stayBrowser.hidden = false;
             setStatus("Du kannst die Runde in Qwizzy annehmen oder die Einladung ablehnen.");
-            // A normal tap on a verified Universal Link opens Qwizzy directly.
-            // If the browser is shown instead, make the same hand-off once the
-            // invitation is known to be valid. The explicit browser link keeps
-            // the fallback available for people who intentionally stay here.
             scheduleAppHandoff();
           } else if (state === "claimed") {
+            accept.disabled = false;
             setStatus("Diese Einladung wurde bereits angenommen.");
             scheduleAppHandoff();
           } else if (state === "expired") {

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
   <title>Qwizzy Online-Duell</title>
   <meta name="description" content="Öffne Qwizzy und starte ein Online-Duell mit dem vorausgefüllten Freundescode.">
   <meta property="og:type" content="website">
@@ -28,6 +29,7 @@
     button:disabled { opacity: .45; cursor: not-allowed; }
     .stores { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
     .store { min-height: 42px; padding: 10px 15px; background: #ffffff10; border: 1px solid #ffffff22; color: #dfe3fa; font-size: 14px; }
+    #stay-browser:not([hidden]) { display: inline-block; margin-top: 10px; color: #aab4dc; font-size: 13px; }
     #status { min-height: 24px; margin-top: 14px; color: #aab4dc; font-size: 14px; }
     .fine-print { color: #7f89ae; font-size: 12px; margin-top: 20px; }
   </style>
@@ -40,12 +42,13 @@
     <div class="code" id="code">————</div>
     <button id="open" type="button" disabled>In Qwizzy öffnen</button>
     <div id="status" role="status"></div>
+    <a id="stay-browser" href="#" hidden>Im Browser bleiben</a>
     <div class="stores">
-      <a class="store" href="https://apps.apple.com/app/id6798674761">Qwizzy im App Store öffnen</a>
-      <a class="store" href="https://play.google.com/store/apps/details?id=de.gianluca.qwizzy">Qwizzy bei Google Play öffnen</a>
+      <a id="download" class="store" href="https://generisdatabase.com/qwizzy/download/">Qwizzy herunterladen</a>
     </div>
     <p class="fine-print">Wenn die App installiert ist, öffnet der QR-Code bzw. „In Qwizzy öffnen“ den Online-Duell-Bildschirm. Danach kannst du die Zielpunktzahl noch wählen und auf „Match starten“ tippen.</p>
   </main>
+  <script src="/assets/js/qwizzy-invitation-handoff.js"></script>
   <script>
     const raw = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
     const codeIsValid = /^[A-Z0-9]{8}$/.test(raw);
@@ -56,40 +59,23 @@
 
     function setStatus(text) { status.textContent = text; }
 
-    // Universal Links already open Qwizzy and hide this page. A later
-    // qwizzy:// redirect would show iOS "In Qwizzy öffnen?" over the tour.
-    let autoOpenCancelled = false;
-    let pageWasBackgrounded = document.visibilityState !== "visible";
-    let autoOpenTimer = null;
+    const stayBrowser = document.getElementById("stay-browser");
+    const handoff = createQwizzyInvitationHandoff(document.getElementById("download"));
 
-    function cancelAutomaticHandoff() {
-      autoOpenCancelled = true;
-      if (autoOpenTimer !== null) {
-        window.clearTimeout(autoOpenTimer);
-        autoOpenTimer = null;
-      }
-    }
-
-    function notePageBackgrounded() {
-      pageWasBackgrounded = true;
-      cancelAutomaticHandoff();
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") notePageBackgrounded();
-    });
-    window.addEventListener("pagehide", notePageBackgrounded);
-    window.addEventListener("blur", notePageBackgrounded);
-
-    function openInApp(options = {}) {
+    open.addEventListener("click", () => {
       if (!codeIsValid) return;
-      if (options.automatic && (autoOpenCancelled || pageWasBackgrounded)) return;
+      handoff.cancel();
+      stayBrowser.hidden = true;
       setStatus("Qwizzy wird geöffnet …");
       window.location.href = `qwizzy://qwizzy-join?code=${encodeURIComponent(raw)}`;
-      window.setTimeout(() => setStatus("Wenn Qwizzy nicht geöffnet wurde, installiere die App unten und tippe danach erneut auf „In Qwizzy öffnen“."), 1400);
-    }
-
-    open.addEventListener("click", () => openInApp());
+      window.setTimeout(() => setStatus("Öffne nach der Installation erneut den ursprünglichen Einladungslink."), 1400);
+    });
+    stayBrowser.addEventListener("click", (event) => {
+      event.preventDefault();
+      handoff.cancel();
+      stayBrowser.hidden = true;
+      setStatus("Du bleibst im Browser. Öffne Qwizzy über die Schaltfläche oben.");
+    });
 
     if (!codeIsValid) {
       intro.textContent = "Dieser QR-/Join-Link ist ungültig oder unvollständig.";
@@ -98,13 +84,9 @@
     } else {
       codeEl.textContent = raw;
       open.disabled = false;
-      setStatus("Qwizzy wird geöffnet …");
-      if (!pageWasBackgrounded && document.visibilityState === "visible") {
-        autoOpenTimer = window.setTimeout(() => {
-          if (!pageWasBackgrounded && document.visibilityState === "visible") {
-            openInApp({ automatic: true });
-          }
-        }, 700);
+      if (handoff.schedule()) {
+        stayBrowser.hidden = false;
+        setStatus("Qwizzy wird zur Installation im Store geöffnet …");
       }
     }
   </script>
