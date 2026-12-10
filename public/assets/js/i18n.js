@@ -302,6 +302,17 @@ function translateNode(node, dict) {
   node.nodeValue = `${leading}${dict[clean]}${trailing}`;
 }
 
+function applyScreenshotLanguage(lang) {
+  const directory = lang === "en" ? "/assets/img/qwizzy" : `/assets/img/qwizzy/${lang}`;
+  for (const picture of document.querySelectorAll("picture[data-localized-shot]")) {
+    const base = `${directory}/${picture.dataset.localizedShot}`;
+    const image = picture.querySelector("img");
+    if (image.getAttribute("src") === `${base}.jpg`) continue;
+    picture.querySelector("source").srcset = `${base}-660.webp 660w, ${base}.webp 1320w`;
+    image.src = `${base}.jpg`;
+  }
+}
+
 function applyLanguage(lang) {
   if (!LANGS.includes(lang)) lang = "en";
   const dict = dictionaries[lang] || {};
@@ -328,6 +339,7 @@ function applyLanguage(lang) {
     if (!originalAttrs.has(el)) originalAttrs.set(el, Object.fromEntries(["placeholder","aria-label","title","alt"].filter(a => el.hasAttribute(a)).map(a => [a, el.getAttribute(a)])));
     for (const [attr, source] of Object.entries(originalAttrs.get(el))) el.setAttribute(attr, dict[source] || source);
   });
+  applyScreenshotLanguage(lang);
   applyMetadata(lang);
   window.dispatchEvent(new CustomEvent("gdb-language-change", { detail: { language: lang } }));
 }

@@ -15,6 +15,7 @@ class PageParser(HTMLParser):
         self.references = []
         self.canonicals = []
         self.ids = set()
+        self.localized_shots = []
         self.has_skip_link = False
 
     def handle_starttag(self, tag, attrs):
@@ -25,6 +26,8 @@ class PageParser(HTMLParser):
             self.has_skip_link = True
         if tag == "link" and values.get("rel") == "canonical":
             self.canonicals.append(values.get("href", ""))
+        if tag == "picture" and values.get("data-localized-shot"):
+            self.localized_shots.append(values["data-localized-shot"])
         for name in ("href", "src"):
             if values.get(name):
                 self.references.append(values[name])
@@ -54,6 +57,12 @@ for html_file in sorted(PUBLIC.glob("*.html")):
     for reference in parser.references:
         if not resolves(reference):
             errors.append(f"{html_file.name}: missing internal reference {reference}")
+    for shot in parser.localized_shots:
+        for directory in ("", "de/", "es/", "it/"):
+            for suffix in (".jpg", ".webp", "-660.webp"):
+                reference = f"/assets/img/qwizzy/{directory}{shot}{suffix}"
+                if not (PUBLIC / reference.lstrip("/")).is_file():
+                    errors.append(f"{html_file.name}: missing screenshot {reference}")
     if html_file.stem in PUBLIC_PAGES:
         expected = "https://generisdatabase.com/" if html_file.stem == "index" else f"https://generisdatabase.com/{html_file.stem}"
         if parser.canonicals != [expected]:
